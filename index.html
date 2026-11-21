@@ -1751,11 +1751,27 @@
             });
         }
 
+        function getErmNumber(erm) {
+            if (!erm) return 0;
+            const numStr = String(erm).replace(/\D/g, '');
+            return numStr ? parseInt(numStr, 10) : 0;
+        }
+
+        function generateNextErm() {
+            let maxNum = 0;
+            patientsData.forEach(p => {
+                const num = getErmNumber(p.erm);
+                if (num > maxNum) maxNum = num;
+            });
+            const nextNum = maxNum + 1;
+            return "P" + String(nextNum).padStart(8, '0');
+        }
+
         function bukaFormBaru() {
             initTanggal(); editPasienIndex = -1;
             document.getElementById('formPasienBaru').reset();
             if(fpTglLahir) fpTglLahir.clear();
-            document.getElementById('form_erm').value = "P" + Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
+            document.getElementById('form_erm').value = generateNextErm();
             document.getElementById('titleModalPasien').innerHTML = '<div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-teal-50 flex items-center justify-center text-teal-600"><i class="fas fa-user-plus text-sm md:text-base"></i></div>Pendaftaran Pasien Baru';
             hitungUmurFlatpickr(null); 
             tampilModal('modalBuatBaru', 'modalContent');
@@ -1890,6 +1906,14 @@
             const query = searchInput ? searchInput.value.toLowerCase() : '';
             
             const filteredData = data.filter(r => (r.nama && r.nama.toLowerCase().includes(query)) || (r.erm && r.erm.toLowerCase().includes(query)) || (r.nik && r.nik.toLowerCase().includes(query)));
+
+            // Urutkan berdasarkan No. eRM secara menurun (eRM terbaru/tertinggi di posisi paling atas)
+            filteredData.sort((a, b) => {
+                const numA = getErmNumber(a.erm);
+                const numB = getErmNumber(b.erm);
+                if (numB !== numA) return numB - numA;
+                return String(b.erm || '').localeCompare(String(a.erm || ''));
+            });
             
             updatePaginationUI('info-page-pasien', 'btn-prev-pasien', 'btn-next-pasien', currentPagePasien, filteredData.length);
 
