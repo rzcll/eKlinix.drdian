@@ -2538,6 +2538,11 @@
         function cetakStrukKasir() {
             if(!pasienKasirAktif) return;
             const rp = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(pasienKasirAktif.tagihan);
+            const diagnosaList = [];
+            if(pasienKasirAktif.diagnosa1) diagnosaList.push(pasienKasirAktif.diagnosa1);
+            if(pasienKasirAktif.diagnosa2) diagnosaList.push(pasienKasirAktif.diagnosa2);
+            if(pasienKasirAktif.diagnosa3) diagnosaList.push(pasienKasirAktif.diagnosa3);
+            const diagnosaStr = diagnosaList.length > 0 ? diagnosaList.join(', ') : '-';
             const pw = window.open('', '_blank', 'width=350,height=600');
             
             pw.document.write(`<html>
@@ -2567,6 +2572,7 @@
                         <div><b>No. eRM :</b> ${pasienKasirAktif.erm}</div>
                         <div><b>Pasien  :</b> ${pasienKasirAktif.nama}</div>
                         <div><b>Tanggal :</b> ${new Date().toLocaleString('id-ID')}</div>
+                        <div><b>Diagnosa:</b> ${diagnosaStr}</div>
                     </div>
                     <div class="items-section">
                         <div class="item-title">Rincian Tindakan / Resep:</div>
@@ -2882,7 +2888,7 @@
                     bgColor: 'bg-blue-100', // Warna background lingkaran
                     textColor: 'text-blue-600', // Warna icon
                     title: 'Aktivasi Akun',
-                    desc: 'Akun aktif sampai 30 November 2026, segera perpanjang aktivasi akun eKlinix.'
+                    desc: 'Akun aktif sampai 30 Desember 2026, segera perpanjang aktivasi akun eKlinix.'
                 },
 
             ];
